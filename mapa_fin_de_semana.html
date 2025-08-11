@@ -1,0 +1,34 @@
+# Generar y guardar un mapa interactivo con folium # El archivo HTML resultante
+se guardará en /mnt/data/mapa_fin_de_semana.html # Si folium no está instalado,
+el script intentará instalarlo automáticamente. import sys import subprocess
+import os # Intentar importar folium; si falla, instalarlo try: import folium
+except Exception as e: print("folium no está instalado. Intentando instalarlo
+con pip...") try: subprocess.check_call([sys.executable, "-m", "pip", "install",
+"folium"]) import folium print("folium instalado correctamente.") except
+Exception as e2: print("No se pudo instalar folium automáticamente. Error:", e2)
+raise # Datos del viaje (puedes editarlos si quieres) points = [ { "name":
+"Telemadrid (recogida)", "coords": [40.4762, -3.7805], "desc": "📍 Punto de
+inicio: Recogida a tu novia a las 14:00." }, { "name": "NH Hotel Ciudad de las
+Ciencias", "coords": [39.4563, -0.3505], "desc": "🏨 Llegada al hotel, descanso
+y relajación." }, { "name": "Paseo con el perrito", "coords": [39.454, -0.354],
+"desc": "🐕 Mañana tranquila paseando con el perrito." }, { "name": "Playa
+(picnic y pizza)", "coords": [39.4611, -0.3197], "desc": "🏖 Picnic al atardecer
+en la playa con pizza." }, { "name": "Arrocera famosa", "coords": [39.459,
+-0.334], "desc": "🍚 Comida de arroz típica valenciana." }, { "name": "Playa
+para perros", "coords": [39.503, -0.319], "desc": "🐾 Playa donde el perrito
+puede disfrutar del mar." } ] # Centrar el mapa en el punto medio (promedio de
+lat y lon) avg_lat = sum(p["coords"][0] for p in points) / len(points) avg_lon =
+sum(p["coords"][1] for p in points) / len(points) m =
+folium.Map(location=[avg_lat, avg_lon], zoom_start=10) # Añadir marcadores y
+popups for p in points: folium.Marker( location=p["coords"],
+popup=folium.Popup(f"<b>{p['name']}</b><br />{p['desc']}", max_width=300),
+tooltip=p["name"], icon=folium.Icon(color="blue", icon="info-sign") ).add_to(m)
+# Dibujar una ruta que conecte todos los puntos en el orden del viaje
+route_coords = [p["coords"] for p in points]
+folium.PolyLine(locations=route_coords, color="red", weight=3, opacity=0.8,
+tooltip="Recorrido sugerido").add_to(m) # Añadir círculos para destacar zonas
+(ejemplo: hotel y playas) for p in points: if "Playa" in p["name"] or "Hotel" in
+p["name"]: folium.Circle(location=p["coords"], radius=200, fill=True,
+fill_opacity=0.05).add_to(m) # Guardar el mapa out_path =
+"/mnt/data/mapa_fin_de_semana.html" m.save(out_path) print(f"Mapa creado y
+guardado en: {out_path}")
